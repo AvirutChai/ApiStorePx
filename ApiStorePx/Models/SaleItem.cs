@@ -2,8 +2,8 @@
 {
     public class SaleItem
     {
-        public int Id { get; set; }
-        public int SaleId { get; set; }
+        public string Id { get; set; }
+        public string SaleId { get; set; }
         public int ProductId { get; set; }
         public string Name { get; set; } = string.Empty;
         public int Quantity { get; set; }

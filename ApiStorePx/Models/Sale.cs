@@ -4,7 +4,7 @@ namespace ApiStorePx.Models
 {
     public class Sale
     {
-        public int Id { get; set; }
+        public string Id { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public PaymentMethod PaymentMethod { get; set; }
         public decimal Total { get; set; }

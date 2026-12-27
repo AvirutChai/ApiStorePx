@@ -6,14 +6,12 @@ namespace ApiStorePx.DTOs.Checkout
     {
         public PaymentMethod PaymentMethod { get; set; }
 
-        public List<CheckoutItemDto> Items { get; set; }
-            = new();
+        public List<CheckoutItemDto> Items { get; set; } = new();
     }
 
     public class CheckoutItemDto
     {
-        public string ProductId { get; set; }
-            = string.Empty;
+        public int ProductId { get; set; } 
 
         public int Qty { get; set; }
     }

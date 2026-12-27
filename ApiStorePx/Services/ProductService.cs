@@ -37,6 +37,7 @@ namespace ApiStorePx.Services
             var product = new Product
             {
                 Name = dto.Name,
+                Category = dto.Category,
                 SellPrice = dto.SellPrice,
                 Stock = 0,
                 AvgCost = 0
@@ -55,6 +56,7 @@ namespace ApiStorePx.Services
                 return null;
             }
             product.Name = dto.Name;
+            product.Category = dto.Category;
             product.SellPrice = dto.SellPrice;
             product.UpdateAt = DateTime.UtcNow;
 
@@ -62,6 +64,22 @@ namespace ApiStorePx.Services
             return product;
         }
 
+
+        public async Task DecreaseStockAsync(int id, DecreaseStockDto dto)
+        {
+            if (dto.Qty <= 0)
+                throw new ArgumentException("จำนวนที่ลดต้องมากกว่า 0");
+
+            // เช็กสต็อกและลดในคำสั่งเดียว กันสต็อกติดลบเมื่อมีคนขายพร้อมกัน
+            var updated = await _context.Products
+                .Where(x => x.Id == id && x.Stock >= dto.Qty)
+                .ExecuteUpdateAsync(x => x
+                    .SetProperty(p => p.Stock, p => p.Stock - dto.Qty)
+                    .SetProperty(p => p.UpdateAt, DateTime.UtcNow));
+
+            if (updated == 0)
+                throw new ArgumentException("ไม่พบสินค้า หรือสต็อกไม่พอ");
+        }
 
         public async Task<bool> DeleteAsync(int id)
         {

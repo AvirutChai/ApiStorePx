@@ -1,4 +1,5 @@
-﻿using System.Net.ServerSentEvents;
+﻿using System.ComponentModel.DataAnnotations;
+using System.Net.ServerSentEvents;
 
 namespace ApiStorePx.Models
 {
@@ -6,6 +7,9 @@ namespace ApiStorePx.Models
     {
         public int Id { get; set; }
         public string Name { get; set; }
+
+        [MaxLength(50)]
+        public string? Category { get; set; }
         public decimal SellPrice { get; set; }
         public int Stock { get; set; }
         public decimal AvgCost { get; set; }

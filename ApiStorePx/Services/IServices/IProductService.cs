@@ -9,6 +9,7 @@ namespace ApiStorePx.Services.IServices
         Task<Product> GetByIdAsync(int id);
         Task<Product> CreateAsync(CreateProductDto dto);
         Task<Product?> UpdateAsync(int id,UpdateProductDto dto);
+        Task DecreaseStockAsync(int id, DecreaseStockDto dto);
         Task<bool> DeleteAsync(int id);
     }
 }

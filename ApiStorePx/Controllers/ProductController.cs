@@ -1,10 +1,12 @@
 ﻿using ApiStorePx.DTOs.Product;
 using ApiStorePx.Services.IServices;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ApiStorePx.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class ProductController : ControllerBase
@@ -42,6 +44,20 @@ namespace ApiStorePx.Controllers
         {
             var product = await _productService.UpdateAsync(id, dto);
             return Ok(product);
+        }
+
+        [HttpPost("{id}/DecreaseStock")]
+        public async Task<IActionResult> DecreaseStock(int id, DecreaseStockDto dto)
+        {
+            try
+            {
+                await _productService.DecreaseStockAsync(id, dto);
+                return NoContent();
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpDelete("{id}")]

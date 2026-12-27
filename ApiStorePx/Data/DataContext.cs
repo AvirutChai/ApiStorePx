@@ -11,6 +11,7 @@ namespace ApiStorePx.Data
         public DbSet<Restock> Restocks { get; set; }
         public DbSet<Sale> Sales { get; set; }
         public DbSet<SaleItem> SaleItems { get; set; }
+        public DbSet<User> Users { get; set; }
 
     }
 }
