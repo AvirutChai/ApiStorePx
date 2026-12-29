@@ -33,21 +33,25 @@ namespace ApiStorePx.Services
             if (product == null)
                 throw new Exception("ไม่พบสินค้า");
 
-
+            // หาต้นทุนต่อหน่วย (Unit Cost) โดยการหารราคาต่อแพ็คด้วยจำนวนชิ้นต่อแพ็ค
             var unitCost =
                 dto.PackCost / dto.UnitsPerPack;
 
+            // หาจำนวนชิ้นทั้งหมด (Total Units) โดยการคูณจำนวนชิ้นต่อแพ็คกับจำนวนแพ็ค
             var totalUnits =
                 dto.UnitsPerPack * dto.Packs;
 
+            // หาต้นทุนรวม (Total Cost) โดยการคูณราคาต่อแพ็คกับจำนวนแพ็ค
             var totalCost =
                 dto.PackCost * dto.Packs;
 
-
+            // จำนวนสต็อกสินค้าเก่า
             var oldStock = product.Stock;
 
+            //จำนวนต้นทุนเฉลี่ยเก่า 
             var oldAvgCost = product.AvgCost;
 
+            // จำนวนสต็อกสินค้าใหม่
             var newStock =
                 oldStock + totalUnits;
 

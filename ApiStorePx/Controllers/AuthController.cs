@@ -1,6 +1,9 @@
 ﻿using ApiStorePx.DTOs.Auth;
+using ApiStorePx.Models;
+using ApiStorePx.Services;
 using ApiStorePx.Services.IServices;
 using Microsoft.AspNetCore.Authentication.BearerToken;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -53,11 +56,28 @@ namespace ApiStorePx.Controllers
                 return Unauthorized("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
             }
 
+            return CreateToken(user);
+        }
+
+        [Authorize]
+        [HttpPost("ChangePassword")]
+        public async Task<IActionResult> ChangePassword(ChangePasswordDto dto)
+        {
+            try
+            {
+                // token เดิมใช้ไม่ได้แล้ว จึงส่งอันใหม่กลับไปให้
+                return CreateToken(await _authService.ChangePasswordAsync(AuthService.GetUserId(User), dto));
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        private SignInResult CreateToken(User user)
+        {
             var identity = new ClaimsIdentity(
-                [
-                    new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                    new Claim(ClaimTypes.Name, user.Username)
-                ],
+                AuthService.CreateClaims(user),
                 BearerTokenDefaults.AuthenticationScheme);
 
             // ASP.NET สร้าง accessToken แล้วส่งกลับให้เอง

@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Filters;
+using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,10 +31,12 @@ builder.Services.AddDbContext<DataContext>(options =>
 });
 
 //ทำเพื่อให้สามารถเรียกใช้ ProductService ได้จาก Controller
+builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
 builder.Services.AddScoped<IReStockService, ReStockService>();
 builder.Services.AddScoped<ISaleService, SaleService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // เข้าสู่ระบบหนึ่งครั้งใช้ได้ 12 ชั่วโมง
@@ -67,6 +70,21 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseCors();
 app.UseAuthentication();
+
+// บัญชีที่ถูกลบหรือเปลี่ยนรหัสผ่านแล้ว ให้ถือว่าไม่ได้เข้าสู่ระบบทันที
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true)
+    {
+        var authService = context.RequestServices.GetRequiredService<IAuthService>();
+        if (!await authService.IsSessionValidAsync(context.User))
+        {
+            context.User = new ClaimsPrincipal(new ClaimsIdentity());
+        }
+    }
+    await next(context);
+});
+
 app.UseAuthorization();
 app.MapControllers();
 app.Run();
