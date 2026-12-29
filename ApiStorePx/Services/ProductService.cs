@@ -34,10 +34,18 @@ namespace ApiStorePx.Services
 
         public async Task<Product> CreateAsync(CreateProductDto dto)
         {
+            var categoryCheck = await _context.Categorys.AsNoTracking().FirstOrDefaultAsync(x=>x.Id == dto.
+            CategoryId);
+
+            if(categoryCheck == null)
+            {
+                throw new ArgumentException("ไม่พบประเภทสินค้านี้");
+            }
+
             var product = new Product
             {
                 Name = dto.Name,
-                Category = dto.Category,
+                CategoryId = dto.CategoryId,
                 SellPrice = dto.SellPrice,
                 Stock = 0,
                 AvgCost = 0
@@ -56,7 +64,7 @@ namespace ApiStorePx.Services
                 return null;
             }
             product.Name = dto.Name;
-            product.Category = dto.Category;
+            product.CategoryId = dto.CategoryId;
             product.SellPrice = dto.SellPrice;
             product.UpdateAt = DateTime.UtcNow;
 

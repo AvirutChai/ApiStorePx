@@ -6,8 +6,7 @@ namespace ApiStorePx.DTOs.Product
     {
         public string Name { get; set; } = string.Empty;
 
-        [MaxLength(50)]
-        public string? Category { get; set; }
+        public int CategoryId { get; set; }
         public decimal SellPrice { get; set; }
     }
 }
