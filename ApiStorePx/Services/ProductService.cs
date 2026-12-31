@@ -9,10 +9,12 @@ namespace ApiStorePx.Services
     public class ProductService : IProductService
     {
         private readonly DataContext _context;
+        private readonly IImageService _imageService;
 
-        public ProductService(DataContext context)
+        public ProductService(DataContext context, IImageService imageService)
         {
             _context = context;
+            _imageService = imageService;
         }
 
         public async Task<List<Product>> GetAllAsync()
@@ -42,17 +44,29 @@ namespace ApiStorePx.Services
                 throw new ArgumentException("ไม่พบประเภทสินค้านี้");
             }
 
+            var imageUrl = dto.Image == null ? null : await _imageService.SaveProductImageAsync(dto.Image);
+
             var product = new Product
             {
                 Name = dto.Name,
                 CategoryId = dto.CategoryId,
                 SellPrice = dto.SellPrice,
+                ImageUrl = imageUrl,
                 Stock = 0,
                 AvgCost = 0
             };
 
-            _context.Products.Add(product);
-            await _context.SaveChangesAsync();
+            try
+            {
+                _context.Products.Add(product);
+                await _context.SaveChangesAsync();
+            }
+            catch
+            {
+                // บันทึกสินค้าไม่สำเร็จ ไม่ต้องเก็บรูปไว้
+                _imageService.Delete(imageUrl);
+                throw;
+            }
             return product;
         }
 
@@ -100,6 +114,7 @@ namespace ApiStorePx.Services
             _context.Products.Remove(product);
 
             await _context.SaveChangesAsync();
+            _imageService.Delete(product.ImageUrl);
             return true;
         }
 

@@ -8,5 +8,8 @@ namespace ApiStorePx.DTOs.Product
 
         public int CategoryId { get; set; }
         public decimal SellPrice { get; set; }
+
+        // ไม่บังคับ รองรับ JPG, PNG, WEBP ขนาดไม่เกิน 5 MB
+        public IFormFile? Image { get; set; }
     }
 }

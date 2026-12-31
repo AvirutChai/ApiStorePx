@@ -5,6 +5,7 @@ using ApiStorePx.Services.IServices;
 using Microsoft.AspNetCore.Authentication.BearerToken;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.Filters;
 using System.Security.Claims;
@@ -33,6 +34,7 @@ builder.Services.AddDbContext<DataContext>(options =>
 //ทำเพื่อให้สามารถเรียกใช้ ProductService ได้จาก Controller
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddScoped<IProductService, ProductService>();
+builder.Services.AddScoped<IImageService, ImageService>();
 builder.Services.AddScoped<IReStockService, ReStockService>();
 builder.Services.AddScoped<ISaleService, SaleService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -69,6 +71,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseCors();
+
+// เปิดดูรูปสินค้าได้ที่ /uploads/...
+var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "Uploads");
+Directory.CreateDirectory(uploadsPath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(uploadsPath),
+    RequestPath = "/uploads"
+});
+
 app.UseAuthentication();
 
 // บัญชีที่ถูกลบหรือเปลี่ยนรหัสผ่านแล้ว ให้ถือว่าไม่ได้เข้าสู่ระบบทันที

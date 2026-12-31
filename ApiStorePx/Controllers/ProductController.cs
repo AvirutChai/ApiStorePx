@@ -32,11 +32,17 @@ namespace ApiStorePx.Controllers
         }
 
         [HttpPost("CreateProduct")]
-        public async Task<IActionResult> CreateProduct(CreateProductDto dto)
+        public async Task<IActionResult> CreateProduct([FromForm] CreateProductDto dto)
         {
-            var product = await _productService.CreateAsync(dto);
-
-            return Ok(product);
+            try
+            {
+                var product = await _productService.CreateAsync(dto);
+                return Ok(product);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
         }
 
         [HttpPut("{id}")]
